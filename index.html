@@ -1908,6 +1908,14 @@ body.setup-incomplete #homeResidentsSection{display:none !important;}
       </div>
     </button>
 
+    <button type="button" class="account-action-card logout-card" id="accountMenuDeleteBtn">
+      <div class="account-card-text">
+        <div class="account-card-title account-card-title-danger">מחיקת חשבון</div>
+        <div class="account-card-sub">מחיקת ההרשמה לקבקליק והנתונים המקומיים במכשיר זה</div>
+      </div>
+      <div aria-hidden="true">🗑️</div>
+    </button>
+
     <div class="account-modal-hr"></div>
 
     <button type="button" class="account-modal-cancel" id="accountMenuCancelBtn">ביטול</button>
@@ -2144,7 +2152,7 @@ const APP_CLIENT_ID = '891490642034-cgb0hjmqpv89co9a2jbh2a5isb2c3k3r.apps.google
 // device (especially an installed PWA shortcut, which can cache the page
 // shell more stubbornly than a regular browser tab) is actually running the
 // latest version or a stale cached copy.
-const APP_BUILD = '275';
+const APP_BUILD = '276';
 let yearSwitchBusy=false;
 let receiptGenerationBusy=false;
 let receiptProgressTimer=null;
@@ -6514,6 +6522,66 @@ document.getElementById('accountMenuSignOutBtn').addEventListener('click', ()=>{
   document.getElementById('accountMenuBg').classList.remove('show');
   signOut();
 });
+// Account deletion is separate from sign-out and requires a positive server acknowledgment.
+let accountDeletionBusy = false;
+function clearDeletedAccountStorage(email){
+  const normalized = email.trim().toLowerCase();
+  const keys = Object.keys(localStorage);
+  for(const key of keys){
+    const lower = key.toLowerCase();
+    const scoped = /^(kabklik_|kabclick_)/.test(lower) &&
+      (lower.split('::').includes(normalized) ||
+       lower.startsWith('kabclick_offline_data_v') && lower.includes('_'+normalized+'_'));
+    if(scoped) localStorage.removeItem(key);
+  }
+  const jobs = readReceiptIncomeQueue().filter(job => String(job.account||'').toLowerCase() !== normalized);
+  localStorage.setItem(RECEIPT_INCOME_QUEUE_KEY, JSON.stringify(jobs));
+  localStorage.removeItem('vaad_generic_cfg');
+  localStorage.removeItem(REMINDER_DISMISS_KEY);
+  clearTokenCache(); clearLicenseCache(); clearLastEmail();
+}
+async function deleteCurrentAccount(){
+  if(accountDeletionBusy) return;
+  const email = CFG.email;
+  const token = accessToken;
+  if(!email || !token){
+    await showAppAlert('יש להתחבר לחשבון Google כדי למחוק את החשבון.', '⚠️');
+    return;
+  }
+  accountDeletionBusy = true;
+  const btn = document.getElementById('accountMenuDeleteBtn');
+  btn.disabled = true;
+  try{
+    document.getElementById('accountMenuBg').classList.remove('show');
+    const confirmed = await showAppConfirm(
+      'למחוק לצמיתות את חשבון קבקליק '+email+'? ההרשמה ונתוני החשבון במכשיר זה יימחקו בשני מצבי השימוש. קבצי PDF, גיליונות ותיקיות ב-Google Drive שלך יישארו ברשותך ולא יימחקו. חשבון Google עצמו לא יימחק. ניתן להירשם מחדש בעתיד.',
+      '🗑️', 'מחיקת חשבון לצמיתות', 'ביטול');
+    if(!confirmed) return;
+    // Do not discard a receipt whose background persistence is still running.
+    if(receiptIncomeRuns.size){
+      throw new Error('יש רישום קבלה שמתבצע כעת. המתן לסיומו ונסה שוב.');
+    }
+    const response = await fetch(LICENSE_API_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'deleteAccount', accessToken:token, email, confirm:true})
+    });
+    const result = await response.json();
+    if(!response.ok || result.ok !== true || result.deleted !== true){
+      throw new Error(result.message || 'השרת לא אישר את מחיקת החשבון.');
+    }
+    clearDeletedAccountStorage(email);
+    signOut();
+    await showAppAlert('חשבון קבקליק נמחק. הקבצים שב-Google Drive שלך נשארו ברשותך.', '✅');
+    location.reload();
+  }catch(err){
+    await showAppAlert(err.message || 'מחיקת החשבון לא הושלמה. בדוק את החיבור ונסה שוב.', '⚠️');
+  }finally{
+    accountDeletionBusy = false;
+    btn.disabled = false;
+  }
+}
+document.getElementById('accountMenuDeleteBtn').addEventListener('click', deleteCurrentAccount);
+
 document.getElementById('accountMenuSwitchModeBtn').addEventListener('click', ()=>{
   document.getElementById('accountMenuBg').classList.remove('show');
   document.getElementById('homeScreen').style.display='';
