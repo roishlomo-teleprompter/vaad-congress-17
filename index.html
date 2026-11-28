@@ -1236,6 +1236,20 @@ body.setup-incomplete #homeResidentsSection{display:none !important;}
 
 .receipt-progress-spinner{display:inline-block;width:16px;height:16px;border:2px solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;animation:loginAuthSpin .8s linear infinite;vertical-align:middle;margin-left:8px;}
 </style>
+<style id="web-ui-build285">
+#accountMenuSignOutBtn{border-color:#F4B000;background:linear-gradient(90deg,#fffdf5,#fff8df);}
+#accountMenuSignOutBtn:hover{background:#fff4cb;}
+#accountMenuSignOutBtn .account-card-title{color:#855500;}
+#accountMenuSignOutBtn .logout-card-icon{background:#fff1b5;}
+#accountMenuSignOutBtn .logout-card-icon img{filter:hue-rotate(45deg);}
+#accountMenuDeleteBtn{border:2px solid #F04444;background:linear-gradient(90deg,#fff,#fff3f3);}
+.account-action-card{box-sizing:border-box;}
+#financeFormModalBg #fin-amount:not(.finance-edit-locked-field){font-size:22px;font-weight:600;text-align:center;color:#252b35;background:#fdfcfc;border:1px solid #dfb9bf;box-shadow:none;}
+#financeFormModalBg:has(#financeFormTitle.income) #fin-amount:not(.finance-edit-locked-field){background:#fcfdfc;border-color:#b5d3bf;}
+#financeFormModalBg #fin-amount::placeholder{font-size:16px;font-weight:400;color:#89909a;}
+#financeFormModalBg #fin-amount:focus-visible{outline:2px solid #667eb5;outline-offset:2px;}
+#financeFormModalBg label[for="fin-amount"]{font-weight:600;color:#344054;}
+</style>
 </head>
 <body class="home-active">
 
@@ -2016,7 +2030,7 @@ body.setup-incomplete #homeResidentsSection{display:none !important;}
       <h3 id="financeFormTitle" class="finance-form-heading">הוספת תנועה</h3>
     </div>
     <div class="finance-form-body">
-      <label>סכום (₪)</label>
+      <label for="fin-amount">סכום (₪)</label>
     <input type="number" id="fin-amount" min="0" placeholder="לדוגמה: 450">
     <label>תאריך</label>
     <input type="date" id="fin-date" class="ltr-input">
@@ -2152,7 +2166,7 @@ const APP_CLIENT_ID = '891490642034-cgb0hjmqpv89co9a2jbh2a5isb2c3k3r.apps.google
 // device (especially an installed PWA shortcut, which can cache the page
 // shell more stubbornly than a regular browser tab) is actually running the
 // latest version or a stale cached copy.
-const APP_BUILD = '283';
+const APP_BUILD = '285';
 let yearSwitchBusy=false;
 let receiptGenerationBusy=false;
 let receiptProgressTimer=null;
