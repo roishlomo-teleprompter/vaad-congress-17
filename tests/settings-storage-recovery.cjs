@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8');
 const extract=n=>html.match(new RegExp('^(?:async )?function '+n+'\\([^]*?^\\}', 'm'))[0];
 const rows=[['מפתח','ערך'],['KabClick','1'],['סוג חשבון','business'],['שנת עבודה','2026'],['FolderId','receipts'],['מספר הקבלה הבא','1100'],['שם/כתובת בניין','Updated business']];
 let live,legacy,pointer,target,writeCalls,hideCalls,storageReads;

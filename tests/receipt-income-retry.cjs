@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8');
 const names=['appendScheduledFinanceRows','readReceiptIncomeQueue','saveReceiptIncomeJob','receiptIncomeJobMatchesAccount','receiptIncomeError','queueReceiptIncome','completeReceiptIncome','finalizeReceiptInBackground'];
 const code=names.map(n=>{const m=html.match(new RegExp('^(?:async )?function '+n+'\\([^]*?^\\}','m'));assert(m,n);return m[0]}).join('\n');
 const storage=new Map(),sheets={s26:[],s27:[]};let fail27=true,failAlloc=false,allocCalls=0,receiptCalls=0,timers=0;const messages=[];

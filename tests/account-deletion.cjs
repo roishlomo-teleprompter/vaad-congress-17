@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync('index.html','utf8');
-const backend=fs.readFileSync('apps-script/Code.gs','utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8');
+const backend=fs.readFileSync(require('path').join(__dirname,'../apps-script/Code.gs'),'utf8');
 let rows,deleted,locked=false,fail=false;
 const sheet={getDataRange:()=>({getValues:()=>rows}),deleteRow:n=>{if(fail)throw Error('write failed');deleted.push(n);rows.splice(n-1,1)}};
 const context={SpreadsheetApp:{openById:()=>({getSheetByName:()=>sheet}),flush:()=>{}},LockService:{getScriptLock:()=>({tryLock:()=>{locked=true;return true},releaseLock:()=>{locked=false}})},ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})},UrlFetchApp:{fetch:()=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify({email:'owner@test.com'})})}};

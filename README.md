@@ -1,1 +1,0 @@
-# vaad-congress-17

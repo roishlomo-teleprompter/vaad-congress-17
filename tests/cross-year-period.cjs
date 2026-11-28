@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8');
 const names=['servicePeriodEnabled','selectedServiceMonths','sortedMonths','addMonthsToIso','splitInstallmentAmounts','buildPaymentPlanSnapshot','appendScheduledFinanceRows','prepareReceiptYearTargets','readAnnualSourceSnapshot','validateServiceMonthAvailability','serviceAllocationFromRow','verifyServiceAllocationSources'];
 const code=names.map(n=>{const m=html.match(new RegExp('^(?:async )?function '+n+'\\([^]*?^\\}', 'm'));assert(m,n);const first=m[0].split('\n')[0];return first.endsWith('}')?first:m[0]}).join('\n');
 const inputs={servicePeriodEnabled:{checked:true},servicePeriodStart:{value:'2026-09'},servicePeriodCount:{value:'12'},paymentInstallmentCount:{value:'12'},paymentFirstDate:{value:'2026-09-05'}};

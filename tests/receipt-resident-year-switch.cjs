@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'../www/index.html'),'utf8');
 const names=['restoreReceiptResidentSelection','activateYearWorkspace','prepareReceiptYearTargets'];
 const code=names.map(n=>html.match(new RegExp('^(?:async )?function '+n+'\\([^]*?^\\}', 'm'))[0]).join('\n');
 const tenant={name:'Resident',phone:'050',apartment:'5',fee:140};
