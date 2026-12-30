@@ -1,16 +1,18 @@
 {
-  "regressionSuitesPassed": 9,
+  "webBuild": 289,
+  "regressionSuitesPassed": 16,
   "platformIsolationPassed": true,
   "nativeGoogleTransportMockTestsPassed": true,
-  "androidOriginalCssAndBusinessLogicPreserved": true,
-  "androidNativeFilesPreserved": 40,
-  "iosEffectiveCssDeclarationsPreserved": 28,
-  "iosGoogleAndSigningSettingsPreserved": true,
+  "paymentStartDateTestsPassed": true,
+  "realFinanceDateFiltersTested": true,
   "syncAndroid": "passed",
-  "syncIos": "passed",
-  "androidCompilation": "blocked: Gradle dependencies unavailable; network unreachable",
-  "iosCompilation": "not run: requires Xcode on Mac",
-  "realDeviceValidation": "required",
+  "copyIos": "passed; not compiled",
+  "allWebAssetsByteIdentical": 33,
+  "androidVersionCode": 10,
+  "androidVersionName": "1.0.8",
+  "androidCompilation": "blocked before compilation: Gradle download network unreachable; SDK and signing key unavailable",
+  "browserUi": "not run: executable missing and browser download blocked (403)",
+  "realGoogleAndDeviceValidation": "not run; required before release",
   "published": false,
-  "iosFocusZoomCss": "16px important on editable controls, iOS only; device verification required"
+  "shareFilenameTestsPassed": true
 }
