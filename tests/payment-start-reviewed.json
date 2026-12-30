@@ -1,0 +1,34 @@
+[
+  {
+    "before": "          </div>\n          <div class=\"payment-plan-fields\" id=\"paymentPlanFields\" style=\"display:none;\">\n            <label>מספר תשלומים\n              <input type=\"number\" id=\"paymentInstallmentCount\" min=\"2\" max=\"60\" value=\"12\">\n            </label>\n",
+    "after": "          </div>\n          <div class=\"payment-plan-fields\" id=\"paymentPlanFields\" style=\"display:none;\">\n            <label id=\"paymentInstallmentCountField\">מספר תשלומים\n              <input type=\"number\" id=\"paymentInstallmentCount\" min=\"2\" max=\"60\" value=\"12\">\n            </label>\n"
+  },
+  {
+    "before": "// shell more stubbornly than a regular browser tab) is actually running the\n// latest version or a stale cached copy.\nconst APP_BUILD = '287';\nlet yearSwitchBusy=false;\nlet receiptGenerationBusy=false;\n",
+    "after": "// shell more stubbornly than a regular browser tab) is actually running the\n// latest version or a stale cached copy.\nconst APP_BUILD = '288';\nlet yearSwitchBusy=false;\nlet receiptGenerationBusy=false;\n"
+  },
+  {
+    "before": "  if(!selectedPay) return false;\n  if(paymentNeedsScheduleChoice() && !selectedPaymentPlanMode) return false;\n  if(paymentUsesMonthlySchedule() && CFG.usageMode==='business'){\n    const count = parseInt(document.getElementById('paymentInstallmentCount').value,10);\n    const firstDate = document.getElementById('paymentFirstDate').value;\n    return count>=2 && count<=60 && !!firstDate;\n  }\n  return true;\n",
+    "after": "  if(!selectedPay) return false;\n  if(paymentNeedsScheduleChoice() && !selectedPaymentPlanMode) return false;\n  if(paymentUsesMonthlySchedule()){\n    const firstDate = document.getElementById('paymentFirstDate').value;\n    if(!/^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/.test(firstDate) || addMonthsToIso(firstDate,0)!==firstDate) return false;\n    if(CFG.usageMode==='business'){\n      const count = Number(document.getElementById('paymentInstallmentCount').value);\n      return Number.isInteger(count) && count>=2 && count<=60;\n    }\n    return selectedServiceMonths().length>0;\n  }\n  return true;\n"
+  },
+  {
+    "before": "  first.classList.toggle('active', selectedPaymentPlanMode==='immediate');\n  monthly.classList.toggle('active', selectedPaymentPlanMode==='monthly');\n  fields.style.display = paymentUsesMonthlySchedule() && isBiz ? 'grid' : 'none';\n\n  const total = currentReceiptTotal();\n",
+    "after": "  first.classList.toggle('active', selectedPaymentPlanMode==='immediate');\n  monthly.classList.toggle('active', selectedPaymentPlanMode==='monthly');\n  fields.style.display = paymentUsesMonthlySchedule() ? 'grid' : 'none';\n  document.getElementById('paymentInstallmentCountField').style.display = isBiz ? '' : 'none';\n  fields.style.gridTemplateColumns = isBiz ? '1fr 1fr' : '1fr';\n\n  const total = currentReceiptTotal();\n"
+  },
+  {
+    "before": "    }\n    if(!isBiz){\n      note.textContent += ' התשלום הראשון ייכנס ליתרה היום, והבאים ב-1 בכל חודש עוקב, ללא קשר לחודשי דמי הוועד שנבחרו.';\n    }\n  }else{\n",
+    "after": "    }\n    if(!isBiz){\n      note.textContent += ' התשלומים יירשמו החל מהתאריך שנבחר ובאותו יום בכל חודש. בחודש קצר יותר, התשלום יחול ביום האחרון בחודש. חודשי דמי הוועד נבחרים בנפרד.';\n    }\n  }else{\n"
+  },
+  {
+    "before": "    : (selectedPay==='הוראת קבע' ? 'monthly' : 'immediate');\n  const firstDate = document.getElementById('paymentFirstDate');\n  if(firstDate && !firstDate.value) firstDate.value = todayIsoLocal();\n  renderPaymentPlanPanel();\n});\n",
+    "after": "    : (selectedPay==='הוראת קבע' ? 'monthly' : 'immediate');\n  const firstDate = document.getElementById('paymentFirstDate');\n  if(firstDate && !firstDate.value){\n    const start = CFG.usageMode==='business' ? null : selectedServiceMonths()[0];\n    firstDate.value = start ? start.key+'-01' : todayIsoLocal();\n  }\n  renderPaymentPlanPanel();\n});\n"
+  },
+  {
+    "before": "  document.querySelector('#monthsSection .month-legend').style.display='';\n  selectedPay = null;\n  selectedPaymentPlanMode = 'immediate';\n  renderPaymentPlanPanel();\n",
+    "after": "  document.querySelector('#monthsSection .month-legend').style.display='';\n  selectedPay = null;\n  document.getElementById('paymentFirstDate').value = '';\n  selectedPaymentPlanMode = 'immediate';\n  renderPaymentPlanPanel();\n"
+  },
+  {
+    "before": "function buildPaymentPlanSnapshot(total, serviceYear, receiptNumber){\n  if(!paymentUsesMonthlySchedule()) return null;\n  let dates=[];\n  if(CFG.usageMode==='business'){\n    const count=parseInt(document.getElementById('paymentInstallmentCount').value,10);\n    const first=document.getElementById('paymentFirstDate').value;\n    dates=Array.from({length:count},(_,i)=>addMonthsToIso(first,i));\n  }else{\n    // Service months describe what the receipt covers, not when money is due.\n    // Recognize the first installment today; subsequent installments are due\n    // on the first day of each following month, including across year changes.\n    const today=todayIsoLocal();\n    const monthStart=today.slice(0,7)+'-01';\n    dates=sortedMonths().map((monthIndex,i)=>\n      i===0 ? today : addMonthsToIso(monthStart,i)\n    );\n  }\n  if(!dates.length) return null;\n  return {\n",
+    "after": "function buildPaymentPlanSnapshot(total, serviceYear, receiptNumber){\n  if(!paymentUsesMonthlySchedule()) return null;\n  const count=CFG.usageMode==='business'\n    ? Number(document.getElementById('paymentInstallmentCount').value)\n    : selectedServiceMonths().length;\n  const first=document.getElementById('paymentFirstDate').value;\n  if(!Number.isInteger(count) || count<1 || count>60 || !/^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/.test(first) || addMonthsToIso(first,0)!==first){\n    throw new Error('יש לבחור תאריך תשלום ראשון ומספר תשלומים תקינים.');\n  }\n  // Always calculate from the original day, so January 31 resumes on March 31.\n  const dates=Array.from({length:count},(_,i)=>addMonthsToIso(first,i));\n  if(!dates.length) return null;\n  return {\n"
+  }
+]
