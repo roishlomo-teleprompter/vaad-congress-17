@@ -1,6 +1,6 @@
 {
   "webBuild": 289,
-  "regressionSuitesPassed": 15,
+  "regressionSuitesPassed": 16,
   "platformIsolationPassed": true,
   "nativeGoogleTransportMockTestsPassed": true,
   "paymentStartDateTestsPassed": true,
@@ -8,7 +8,7 @@
   "syncAndroid": "passed",
   "copyIos": "passed; not compiled",
   "allWebAssetsByteIdentical": 33,
-  "androidVersionCode": 8,
+  "androidVersionCode": 10,
   "androidVersionName": "1.0.8",
   "androidCompilation": "blocked before compilation: Gradle download network unreachable; SDK and signing key unavailable",
   "browserUi": "not run: executable missing and browser download blocked (403)",

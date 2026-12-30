@@ -41,8 +41,8 @@ for (const [name, expected] of Object.entries(baseline.nativeFiles)) {
   let bytes=assetBytes(name);
   if(name==='android/app/build.gradle'){
     const actual=bytes.toString();
-    assert(actual.includes('?: "8"') && actual.includes('versionName "1.0.8"'));
-    bytes=Buffer.from(actual.replace('?: "8"','?: "6"').replace('versionName "1.0.8"','versionName "1.0.6"'));
+    assert(actual.includes('?: "10"') && actual.includes('versionName "1.0.8"'));
+    bytes=Buffer.from(actual.replace('?: "10"','?: "6"').replace('versionName "1.0.8"','versionName "1.0.6"'));
   }
   assert.equal(hash(bytes),expected,'Android native changed: '+name);
 }

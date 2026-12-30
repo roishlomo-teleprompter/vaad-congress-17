@@ -60,7 +60,7 @@ npm run sync:android
 | --- | --- |
 | Build משותף במסך האפליקציה | 289 |
 | Android package | app.kabclick.twa |
-| Android versionCode / versionName | 8 / 1.0.8 |
+| Android versionCode / versionName | 10 / 1.0.8 |
 | iOS Bundle ID | app.kabclick.iospreview |
 | iOS version / build | 1.0 / 6 |
 

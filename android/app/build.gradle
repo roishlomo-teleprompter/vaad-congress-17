@@ -7,7 +7,7 @@ android {
         applicationId "app.kabclick.twa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode = (project.findProperty("kabclickVersionCode") ?: "8").toInteger()
+        versionCode = (project.findProperty("kabclickVersionCode") ?: "10").toInteger()
         versionName "1.0.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
