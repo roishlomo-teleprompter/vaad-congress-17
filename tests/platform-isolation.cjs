@@ -4,7 +4,11 @@ const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n');
+// Git may check out text with CRLF on Windows; binary assets remain byte-exact.
+const assetBytes = name => /\.(?:xml|java|gradle|json|html|js|css|txt)$/i.test(name)
+  ? Buffer.from(read(name), 'utf8')
+  : fs.readFileSync(path.join(root, name));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const baseline = JSON.parse(read('tests/android-baseline.json'));
 
@@ -34,7 +38,7 @@ html = html.replace("typeof gapi!=='undefined' && (kabclickPlatform === 'ios' ||
 html = html.replace("\n    if(kabclickPlatform === 'ios') alert('החיבור ל-Google עדיין לא מוכן. בדוק חיבור לאינטרנט ונסה שוב.');", '');
 assert.equal(hash(html), baseline.tutorial287IndexSha256, 'Unreviewed Android layout or business-logic change');
 for (const [name, expected] of Object.entries(baseline.nativeFiles)) {
-  let bytes=fs.readFileSync(path.join(root,name));
+  let bytes=assetBytes(name);
   if(name==='android/app/build.gradle'){
     const actual=bytes.toString();
     assert(actual.includes('?: "8"') && actual.includes('versionName "1.0.8"'));
@@ -49,7 +53,7 @@ for (const [name, expected] of Object.entries(baseline.assets)) {
     assert.equal(read('www/'+name), reviewedPolicies[name], 'Policy differs from reviewed update: '+name);
     continue;
   }
-  assert.equal(hash(fs.readFileSync(path.join(root, 'www', name))), expected, 'Asset changed: '+name);
+  assert.equal(hash(assetBytes('www/'+name)), expected, 'Asset changed: '+name);
 }
 const adapter = read('www/native-adapter.js');
 const bootstrap = read('www/google-bootstrap.js');
