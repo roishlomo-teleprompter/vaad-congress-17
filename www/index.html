@@ -2279,7 +2279,7 @@ const APP_CLIENT_ID = '891490642034-cgb0hjmqpv89co9a2jbh2a5isb2c3k3r.apps.google
 // device (especially an installed PWA shortcut, which can cache the page
 // shell more stubbornly than a regular browser tab) is actually running the
 // latest version or a stale cached copy.
-const APP_BUILD = '288';
+const APP_BUILD = '289';
 let yearSwitchBusy=false;
 let receiptGenerationBusy=false;
 let receiptProgressTimer=null;
@@ -10829,7 +10829,7 @@ function asciiSafeFilename(){
 }
 document.getElementById('shareBtn').onclick=async()=>{
   if(!lastPdfBlob) return;
-  const file=new File([lastPdfBlob],asciiSafeFilename(),{type:'application/pdf'});
+  const file=new File([lastPdfBlob],lastFileName,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file]}); } catch(e){}
   } else {

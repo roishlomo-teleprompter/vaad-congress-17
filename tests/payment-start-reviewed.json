@@ -5,7 +5,7 @@
   },
   {
     "before": "// shell more stubbornly than a regular browser tab) is actually running the\n// latest version or a stale cached copy.\nconst APP_BUILD = '287';\nlet yearSwitchBusy=false;\nlet receiptGenerationBusy=false;\n",
-    "after": "// shell more stubbornly than a regular browser tab) is actually running the\n// latest version or a stale cached copy.\nconst APP_BUILD = '288';\nlet yearSwitchBusy=false;\nlet receiptGenerationBusy=false;\n"
+    "after": "// shell more stubbornly than a regular browser tab) is actually running the\n// latest version or a stale cached copy.\nconst APP_BUILD = '289';\nlet yearSwitchBusy=false;\nlet receiptGenerationBusy=false;\n"
   },
   {
     "before": "  if(!selectedPay) return false;\n  if(paymentNeedsScheduleChoice() && !selectedPaymentPlanMode) return false;\n  if(paymentUsesMonthlySchedule() && CFG.usageMode==='business'){\n    const count = parseInt(document.getElementById('paymentInstallmentCount').value,10);\n    const firstDate = document.getElementById('paymentFirstDate').value;\n    return count>=2 && count<=60 && !!firstDate;\n  }\n  return true;\n",

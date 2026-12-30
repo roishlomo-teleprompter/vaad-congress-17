@@ -18,6 +18,7 @@ for(const edit of JSON.parse(read('tests/payment-start-reviewed.json'))){
   html=html.replace(edit.after,edit.before);
 }
 
+html=html.replace("const file=new File([lastPdfBlob],lastFileName,{type:'application/pdf'});","const file=new File([lastPdfBlob],asciiSafeFilename(),{type:'application/pdf'});");
 // Reviewed account deletion, policy links, finance presentation and approved Build 287 tutorial UI.
 html = html.replace("<style id=\"unified-ui-build286\">\n#accountMenuSignOutBtn{border-color:#F4B000;background:linear-gradient(90deg,#fffdf5,#fff8df);}\n#accountMenuSignOutBtn:hover{background:#fff4cb;}\n#accountMenuSignOutBtn .account-card-title{color:#855500;}\n#accountMenuSignOutBtn .logout-card-icon{background:#fff1b5;}\n#accountMenuSignOutBtn .logout-card-icon img{filter:hue-rotate(45deg);}\n#accountMenuDeleteBtn{border:2px solid #F04444;background:linear-gradient(90deg,#fff,#fff3f3);}\n.account-action-card{box-sizing:border-box;}\n#financeFormModalBg #fin-amount:not(.finance-edit-locked-field){font-size:22px;font-weight:600;text-align:center;color:#252b35;background:#fdfcfc;border:1px solid #dfb9bf;box-shadow:none;}\n#financeFormModalBg:has(#financeFormTitle.income) #fin-amount:not(.finance-edit-locked-field){background:#fcfdfc;border-color:#b5d3bf;}\n#financeFormModalBg #fin-amount::placeholder{font-size:16px;font-weight:400;color:#89909a;}\n#financeFormModalBg #fin-amount:focus-visible{outline:2px solid #667eb5;outline-offset:2px;}\n#financeFormModalBg label[for=\"fin-amount\"]{font-weight:600;color:#344054;}\n\n.delete-account-card{border:2px solid #F04444;background:linear-gradient(90deg,#fff,#fff3f3);}\n.android-preview .account-modal{overflow-y:auto;}\n.android-preview .account-modal-hr{min-height:1px;}\n@media(max-height:700px){\n.android-preview .account-modal-icon{width:40px;height:40px;min-height:40px;margin-bottom:4px;}\n.android-preview .account-modal-title{font-size:24px;}\n.android-preview .account-modal-subtitle{margin-bottom:10px;}\n.android-preview .account-action-card{min-height:88px;padding:10px 12px;}\n.android-preview .account-action-card:not(:last-of-type){margin-bottom:10px;}\n.android-preview .account-card-title{font-size:17px;}\n.android-preview .account-card-sub{font-size:12px;line-height:1.35;}\n.android-preview .logout-card-icon{width:48px;height:48px;}\n}\n</style>\n", '');
 html = html.replace("    <!-- ACCOUNT_DELETE_CARD -->\n    <button type=\"button\" class=\"account-action-card delete-account-card\" id=\"accountMenuDeleteBtn\">\n      <div class=\"account-card-text\">\n        <div class=\"account-card-title account-card-title-danger\">מחיקת חשבון</div>\n        <div class=\"account-card-sub\">מחיקת ההרשמה לקבקליק והנתונים המקומיים במכשיר זה</div>\n      </div>\n      <div aria-hidden=\"true\">🗑️</div>\n    </button>\n    <!-- /ACCOUNT_DELETE_CARD -->\n\n", '');
@@ -36,8 +37,8 @@ for (const [name, expected] of Object.entries(baseline.nativeFiles)) {
   let bytes=fs.readFileSync(path.join(root,name));
   if(name==='android/app/build.gradle'){
     const actual=bytes.toString();
-    assert(actual.includes('?: "7"') && actual.includes('versionName "1.0.7"'));
-    bytes=Buffer.from(actual.replace('?: "7"','?: "6"').replace('versionName "1.0.7"','versionName "1.0.6"'));
+    assert(actual.includes('?: "8"') && actual.includes('versionName "1.0.8"'));
+    bytes=Buffer.from(actual.replace('?: "8"','?: "6"').replace('versionName "1.0.8"','versionName "1.0.6"'));
   }
   assert.equal(hash(bytes),expected,'Android native changed: '+name);
 }
