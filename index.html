@@ -1696,7 +1696,7 @@ body.setup-incomplete #homeResidentsSection{display:none !important;}
             <button type="button" class="payment-plan-option" data-plan-mode="monthly" id="paymentMonthlyOption"></button>
           </div>
           <div class="payment-plan-fields" id="paymentPlanFields" style="display:none;">
-            <label>מספר תשלומים
+            <label id="paymentInstallmentCountField">מספר תשלומים
               <input type="number" id="paymentInstallmentCount" min="2" max="60" value="12">
             </label>
             <label>תאריך תשלום ראשון
@@ -2231,7 +2231,7 @@ const APP_CLIENT_ID = '891490642034-cgb0hjmqpv89co9a2jbh2a5isb2c3k3r.apps.google
 // device (especially an installed PWA shortcut, which can cache the page
 // shell more stubbornly than a regular browser tab) is actually running the
 // latest version or a stale cached copy.
-const APP_BUILD = '287';
+const APP_BUILD = '288';
 let yearSwitchBusy=false;
 let receiptGenerationBusy=false;
 let receiptProgressTimer=null;
@@ -5252,10 +5252,14 @@ function receiptPaymentLabel(){
 function paymentPlanIsValid(){
   if(!selectedPay) return false;
   if(paymentNeedsScheduleChoice() && !selectedPaymentPlanMode) return false;
-  if(paymentUsesMonthlySchedule() && CFG.usageMode==='business'){
-    const count = parseInt(document.getElementById('paymentInstallmentCount').value,10);
+  if(paymentUsesMonthlySchedule()){
     const firstDate = document.getElementById('paymentFirstDate').value;
-    return count>=2 && count<=60 && !!firstDate;
+    if(!/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(firstDate) || addMonthsToIso(firstDate,0)!==firstDate) return false;
+    if(CFG.usageMode==='business'){
+      const count = Number(document.getElementById('paymentInstallmentCount').value);
+      return Number.isInteger(count) && count>=2 && count<=60;
+    }
+    return selectedServiceMonths().length>0;
   }
   return true;
 }
@@ -5289,7 +5293,8 @@ function renderPaymentPlanPanel(){
   options.style.display = selectedPay==='הוראת קבע' ? 'none' : 'grid';
   first.classList.toggle('active', selectedPaymentPlanMode==='immediate');
   monthly.classList.toggle('active', selectedPaymentPlanMode==='monthly');
-  fields.style.display = paymentUsesMonthlySchedule() && isBiz ? 'grid' : 'none';
+  fields.style.display = paymentUsesMonthlySchedule() ? 'grid' : 'none';
+  document.getElementById('paymentInstallmentCountField').style.display = isBiz ? '' : 'none';
 
   const total = currentReceiptTotal();
   const count = isBiz
@@ -5306,7 +5311,7 @@ function renderPaymentPlanPanel(){
       note.textContent += ' ביטול התוכנית באפליקציה אינו מבטל את הצ\'קים בבנק.';
     }
     if(!isBiz){
-      note.textContent += ' התשלום הראשון ייכנס ליתרה היום, והבאים ב-1 בכל חודש עוקב, ללא קשר לחודשי דמי הוועד שנבחרו.';
+      note.textContent += ' התשלומים יירשמו החל מהתאריך שנבחר ובאותו יום בכל חודש. בחודש קצר יותר, התשלום יחול ביום האחרון בחודש. חודשי דמי הוועד נבחרים בנפרד.';
     }
   }else{
     note.textContent = 'מלוא סכום הקבלה יירשם כהכנסה במועד ההפקה.';
@@ -5324,7 +5329,10 @@ document.getElementById('payGrid').addEventListener('click', e=>{
     ? null
     : (selectedPay==='הוראת קבע' ? 'monthly' : 'immediate');
   const firstDate = document.getElementById('paymentFirstDate');
-  if(firstDate && !firstDate.value) firstDate.value = todayIsoLocal();
+  if(firstDate && !firstDate.value){
+    const start = CFG.usageMode==='business' ? null : selectedServiceMonths()[0];
+    firstDate.value = start ? start.key+'-01' : todayIsoLocal();
+  }
   renderPaymentPlanPanel();
 });
 document.getElementById('paymentPlanOptions').addEventListener('click', e=>{
@@ -5482,6 +5490,7 @@ function clearResidentSelection(){
   document.querySelector('#monthsSection .month-actions').style.display='';
   document.querySelector('#monthsSection .month-legend').style.display='';
   selectedPay = null;
+  document.getElementById('paymentFirstDate').value = '';
   selectedPaymentPlanMode = 'immediate';
   renderPaymentPlanPanel();
   document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('active'));
@@ -8219,21 +8228,15 @@ function splitInstallmentAmounts(total, count){
 }
 function buildPaymentPlanSnapshot(total, serviceYear, receiptNumber){
   if(!paymentUsesMonthlySchedule()) return null;
-  let dates=[];
-  if(CFG.usageMode==='business'){
-    const count=parseInt(document.getElementById('paymentInstallmentCount').value,10);
-    const first=document.getElementById('paymentFirstDate').value;
-    dates=Array.from({length:count},(_,i)=>addMonthsToIso(first,i));
-  }else{
-    // Service months describe what the receipt covers, not when money is due.
-    // Recognize the first installment today; subsequent installments are due
-    // on the first day of each following month, including across year changes.
-    const today=todayIsoLocal();
-    const monthStart=today.slice(0,7)+'-01';
-    dates=sortedMonths().map((monthIndex,i)=>
-      i===0 ? today : addMonthsToIso(monthStart,i)
-    );
+  const count=CFG.usageMode==='business'
+    ? Number(document.getElementById('paymentInstallmentCount').value)
+    : selectedServiceMonths().length;
+  const first=document.getElementById('paymentFirstDate').value;
+  if(!Number.isInteger(count) || count<1 || count>60 || !/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(first) || addMonthsToIso(first,0)!==first){
+    throw new Error('יש לבחור תאריך תשלום ראשון ומספר תשלומים תקינים.');
   }
+  // Always calculate from the original day, so January 31 resumes on March 31.
+  const dates=Array.from({length:count},(_,i)=>addMonthsToIso(first,i));
   if(!dates.length) return null;
   return {
     id:'KP-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),

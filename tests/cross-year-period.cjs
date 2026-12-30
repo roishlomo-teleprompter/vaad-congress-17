@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const html=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
 const names=['servicePeriodEnabled','selectedServiceMonths','sortedMonths','addMonthsToIso','splitInstallmentAmounts','buildPaymentPlanSnapshot','appendScheduledFinanceRows','prepareReceiptYearTargets','readAnnualSourceSnapshot','validateServiceMonthAvailability','serviceAllocationFromRow','verifyServiceAllocationSources'];
 const code=names.map(n=>{const m=html.match(new RegExp('^(?:async )?function '+n+'\\([^]*?^\\}', 'm'));assert(m,n);const first=m[0].split('\n')[0];return first.endsWith('}')?first:m[0]}).join('\n');
-const inputs={servicePeriodEnabled:{checked:true},servicePeriodStart:{value:'2026-09'},servicePeriodCount:{value:'12'},paymentInstallmentCount:{value:'12'},paymentFirstDate:{value:'2026-09-05'}};
+const inputs={servicePeriodEnabled:{checked:true},servicePeriodStart:{value:'2026-09'},servicePeriodCount:{value:'12'},paymentInstallmentCount:{value:'12'},paymentFirstDate:{value:'2026-10-06'}};
 const ctx={setReceiptProgress:()=>{},yearWorkspaceIsHealthy:async()=>false,currentResident:()=>null,restoreReceiptResidentSelection:()=>{},console,Set,Map,Date,Number,String,Math,JSON,Array,document:{getElementById:id=>inputs[id]},CFG:{usageMode:'vaad',activeYear:2026,spreadsheetId:'s26',folderId:'f26',nextReceiptNumber:1000,yearWorkspaces:{}},isOtherPurpose:false,selectedMonths:new Set([0,1]),todayIsoLocal:()=> '2026-10-06',currentCalendarYear:()=>2026,paymentUsesMonthlySchedule:()=>true,receiptPaymentLabel:()=>"צ'קים דחויים",navigator:{onLine:true},FINANCE_SHEET:'finance',FINANCE_PLAN_HEADER:['id'],RECEIPTS_SHEET:'receipts',SERVICE_ALLOCATIONS_SHEET:'alloc',residentsSheetName:()=> 'contacts',readWorkspaceSettingsRows:async()=>[['יתרת פתיחה (הוצאות/הכנסות)',100]],receiptSheetLayout:()=>({receiptNumIdx:7}),serviceMonthLabel:m=>m.key,MONTH_NAMES:['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],parseHebrewDate:()=>new Date(2026,0,1)};
 vm.createContext(ctx);vm.runInContext(code,ctx);
 const plain=x=>JSON.parse(JSON.stringify(x));
@@ -13,7 +13,7 @@ inputs.servicePeriodCount.value='0';assert.equal(ctx.selectedServiceMonths().len
 inputs.servicePeriodCount.value='1.5';assert.equal(ctx.selectedServiceMonths().length,0);
 inputs.servicePeriodCount.value='61';assert.equal(ctx.selectedServiceMonths().length,0);
 inputs.servicePeriodCount.value='12';
-let plan=plain(ctx.buildPaymentPlanSnapshot(1680,2026,1000));assert.equal(plan.dates[0],'2026-10-06');assert.equal(plan.dates[1],'2026-11-01');assert.equal(plan.dates[11],'2027-09-01');assert.equal(plan.amounts[0],140);assert.equal(plan.amounts.reduce((a,b)=>a+b),1680);
+let plan=plain(ctx.buildPaymentPlanSnapshot(1680,2026,1000));assert.equal(plan.dates[0],'2026-10-06');assert.equal(plan.dates[1],'2026-11-06');assert.equal(plan.dates[11],'2027-09-06');assert.equal(plan.amounts[0],140);assert.equal(plan.amounts.reduce((a,b)=>a+b),1680);
 plan.serviceMonths=m;
 const writes=[];ctx.gapi={client:{sheets:{spreadsheets:{values:{batchUpdate:async()=>{},get:async()=>({result:{values:[]}}),append:async args=>writes.push(args)}}}}};ctx.ensureFinanceSheet=async()=>{};
 await ctx.appendScheduledFinanceRows(plan,{title:'tenant',category:'dues',note:'period'},'s26',{2026:{spreadsheetId:'s26'},2027:{spreadsheetId:'s27'}});
@@ -26,7 +26,7 @@ let targets=await ctx.prepareReceiptYearTargets(m,plan,2026);assert.deepEqual(Ob
 ctx.ensureYearWorkspaceForWrite=async year=>{ctx.CFG.activeYear=year;return year!==2027};await assert.rejects(ctx.prepareReceiptYearTargets(m,plan,2026));assert.equal(ctx.CFG.spreadsheetId,'s26');assert.equal(ctx.CFG.activeYear,2026);
 // Legacy month selection and business schedule remain supported.
 inputs.servicePeriodEnabled.checked=false;assert.equal(ctx.selectedServiceMonths().length,2);assert.equal(ctx.selectedServiceMonths()[0].key,'2026-01');
-ctx.CFG.usageMode='business';plan=plain(ctx.buildPaymentPlanSnapshot(1680,2026,1000));assert.equal(plan.dates[0],'2026-09-05');assert.equal(plan.dates[11],'2027-08-05');
+ctx.CFG.usageMode='business';inputs.paymentFirstDate.value='2026-09-05';plan=plain(ctx.buildPaymentPlanSnapshot(1680,2026,1000));assert.equal(plan.dates[0],'2026-09-05');assert.equal(plan.dates[11],'2027-08-05');
 // Closing balance excludes future cash and cancelled payments.
 const cash=[['2026-09-01','הכנסה','','',140],['2026-11-01','הכנסה','','',140],['2027-01-01','הכנסה','','',140],['2026-09-02','הוצאה','','',50],['2026-09-03','הכנסה','','',500,'','','','','','','בוטל']];
 ctx.gapi={client:{drive:{files:{get:async()=>({result:{appProperties:{}}})}},sheets:{spreadsheets:{get:async()=>({result:{sheets:[{properties:{title:'contacts'}},{properties:{title:'finance'}},{properties:{title:'receipts'}}]}}),values:{get:async a=>({result:{values:a.range.includes('finance')?cash:[]}})}}}}};
