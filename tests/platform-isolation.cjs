@@ -15,6 +15,11 @@ const baseline = JSON.parse(read('tests/android-baseline.json'));
 // Undo only the explicitly reviewed integration points. Everything else must
 // match the released Android source, including every original CSS rule.
 let html = read('www/index.html');
+// Exact reviewed Build 290 reminder edits; preserve the original baseline checks.
+for(const edit of JSON.parse(read('tests/renewal-reminder-reviewed.json'))){
+  assert.equal(html.split(edit.after).length-1,1,'Reviewed renewal edit missing or duplicated');
+  html=html.replace(edit.after,edit.before);
+}
 // Reverse only the exact reviewed Build 288 payment-date edits before checking
 // the original Android baseline; unexpected edits still fail the hash check.
 for(const edit of JSON.parse(read('tests/payment-start-reviewed.json'))){
@@ -41,8 +46,8 @@ for (const [name, expected] of Object.entries(baseline.nativeFiles)) {
   let bytes=assetBytes(name);
   if(name==='android/app/build.gradle'){
     const actual=bytes.toString();
-    assert(actual.includes('?: "10"') && actual.includes('versionName "1.0.8"'));
-    bytes=Buffer.from(actual.replace('?: "10"','?: "6"').replace('versionName "1.0.8"','versionName "1.0.6"'));
+    assert(actual.includes('?: "11"') && actual.includes('versionName "1.0.9"'));
+    bytes=Buffer.from(actual.replace('?: "11"','?: "6"').replace('versionName "1.0.9"','versionName "1.0.6"'));
   }
   assert.equal(hash(bytes),expected,'Android native changed: '+name);
 }

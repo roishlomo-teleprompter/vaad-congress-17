@@ -1,6 +1,6 @@
 # קבקליק - מקור משותף לאנדרואיד ול-iOS
 
-חבילת מקור מאוחדת Build 289. פרטי השינוי והבדיקות נמצאים ב-RELEASE-289.md. לא בוצעה פריסה לאתר או העלאה לחנויות.
+חבילת מקור מאוחדת Build 290. פרטי השינוי והבדיקות נמצאים ב-RELEASE-290.md. לא בוצעה פריסה לאתר או העלאה לחנויות.
 
 ## פתיחה במק
 
@@ -58,9 +58,9 @@ npm run sync:android
 
 | פריט | ערך |
 | --- | --- |
-| Build משותף במסך האפליקציה | 289 |
+| Build משותף במסך האפליקציה | 290 |
 | Android package | app.kabclick.twa |
-| Android versionCode / versionName | 10 / 1.0.8 |
+| Android versionCode / versionName | 11 / 1.0.9 |
 | iOS Bundle ID | app.kabclick.iospreview |
 | iOS version / build | 1.0 / 6 |
 
@@ -91,3 +91,6 @@ npm run sync:android
 
 ## Build 288
 בחירת תאריך לתשלום הראשון בכל פריסה חודשית, כולל ועד בית. התשלומים הבאים באותו יום בחודש, או ביום האחרון בחודש קצר. הסכומים העתידיים אינם נכללים ביתרה לפני מועד התשלום. תכניות קיימות אינן משתנות. פרטי השחרור: RELEASE-288.md.
+
+## תלויות כלי הבנייה
+נדרש Node.js 22 ומעלה (Windows הנוכחי: 24.13.0). תלויות כלי Capacitor עודכנו, תוך שמירת Capacitor 7.6.10. מוגדר override ממוקד ל-tar 8.2.4. לאחר משיכת העדכון יש להריץ npm ci, npm audit, npm test ו-npm run sync:android.
