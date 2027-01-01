@@ -1,6 +1,6 @@
 {
-  "webBuild": 289,
-  "regressionSuitesPassed": 16,
+  "webBuild": 290,
+  "regressionSuitesPassed": 17,
   "platformIsolationPassed": true,
   "nativeGoogleTransportMockTestsPassed": true,
   "paymentStartDateTestsPassed": true,
@@ -8,11 +8,12 @@
   "syncAndroid": "passed",
   "copyIos": "passed; not compiled",
   "allWebAssetsByteIdentical": 33,
-  "androidVersionCode": 10,
-  "androidVersionName": "1.0.8",
+  "androidVersionCode": 11,
+  "androidVersionName": "1.0.9",
   "androidCompilation": "blocked before compilation: Gradle download network unreachable; SDK and signing key unavailable",
   "browserUi": "not run: executable missing and browser download blocked (403)",
   "realGoogleAndDeviceValidation": "not run; required before release",
   "published": false,
-  "shareFilenameTestsPassed": true
+  "shareFilenameTestsPassed": true,
+  "renewalReminderTestsPassed": true
 }

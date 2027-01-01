@@ -1,6 +1,6 @@
 # קבקליק - מקור משותף לאנדרואיד ול-iOS
 
-חבילת מקור מאוחדת Build 289. פרטי השינוי והבדיקות נמצאים ב-RELEASE-289.md. לא בוצעה פריסה לאתר או העלאה לחנויות.
+חבילת מקור מאוחדת Build 290. פרטי השינוי והבדיקות נמצאים ב-RELEASE-290.md. לא בוצעה פריסה לאתר או העלאה לחנויות.
 
 ## פתיחה במק
 
@@ -58,9 +58,9 @@ npm run sync:android
 
 | פריט | ערך |
 | --- | --- |
-| Build משותף במסך האפליקציה | 289 |
+| Build משותף במסך האפליקציה | 290 |
 | Android package | app.kabclick.twa |
-| Android versionCode / versionName | 10 / 1.0.8 |
+| Android versionCode / versionName | 11 / 1.0.9 |
 | iOS Bundle ID | app.kabclick.iospreview |
 | iOS version / build | 1.0 / 6 |
 

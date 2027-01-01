@@ -2279,7 +2279,7 @@ const APP_CLIENT_ID = '891490642034-cgb0hjmqpv89co9a2jbh2a5isb2c3k3r.apps.google
 // device (especially an installed PWA shortcut, which can cache the page
 // shell more stubbornly than a regular browser tab) is actually running the
 // latest version or a stale cached copy.
-const APP_BUILD = '289';
+const APP_BUILD = '290';
 let yearSwitchBusy=false;
 let receiptGenerationBusy=false;
 let receiptProgressTimer=null;
@@ -9716,56 +9716,42 @@ function refreshRecentResidents(){
     return;
   }
 
-  // For each resident, their next due month is (last paid month + 1) —
-  // independent of today's date, since residents can be paid ahead by
-  // different amounts. We show two groups:
-  //  - "חוב": anyone whose due month has already started (calendar-overdue).
-  //  - "נדרש לשלם": among everyone NOT yet overdue, only whoever is next in
-  //    line (the soonest due date) — same relative-ranking idea as the
-  //    original single-line reminder. Residents paid further ahead than that
-  //    aren't shown at all, since they don't need attention right now.
-  //
-  // Residents with zero real monthly-payment history (paid.size === 0) are
-  // skipped too — e.g. a resident whose only receipt on file is for an
-  // unrelated purpose (a repair, not rent) shouldn't be flagged as "בחוב"
-  // just because they don't have monthly data yet.
-  //
-  // A resident dismissed via the remove action for a specific due month stays
-  // hidden for exactly that month. If a new receipt later shifts their due
-  // month, the old dismissal no longer applies and they can reappear.
+  // Renewal follows the covered service months, not installment due dates.
+  // Show all renewals from one calendar month before their due month onward.
+  // Compare absolute months so December can include next January.
   const dismissed = loadDismissedReminders();
-  const currentMonthIdx = new Date().getMonth(); // 0-based (0=ינואר)
-
+  const today = todayIsoLocal();
+  const currentMonth = Number(today.slice(0,4))*12 + Number(today.slice(5,7))-1;
+  const year = Number(CFG.activeYear) || currentCalendarYear();
   const candidates = [];
   residents.forEach(r=>{
     const paid = getPaidMonthsForResident(r);
+    // A contact without monthly-payment history has no known renewal date.
     if(!paid.size) return;
     const lastPaid = Math.max(...paid);
     const nextDue = lastPaid + 1;
-    if(nextDue > 11) return;                   // paid through the end of the year
-    if(dismissed[r.name] === nextDue) return;  // dismissed for this exact due month
-    candidates.push({ name:r.name, apartment:r.apartment||'', email:r.email||'', lastPaid, nextDue });
+    const dueMonth = year*12 + nextDue;
+    const dueYear = Math.floor(dueMonth/12);
+    const dueKey = dueYear+'-'+String(dueMonth%12+1).padStart(2,'0');
+    if(dismissed[r.name] === dueKey || dismissed[r.name] === nextDue) return;
+    if(dueMonth > currentMonth+1) return;
+    candidates.push({name:r.name,apartment:r.apartment||'',email:r.email||'',lastPaid,nextDue,dueMonth,dueYear,dueKey});
   });
-
-  const debtRows = candidates.filter(c => c.nextDue <= currentMonthIdx);
-  const upcoming = candidates.filter(c => c.nextDue > currentMonthIdx);
-  let dueRows = [];
-  if(upcoming.length){
-    const minNextDue = Math.min(...upcoming.map(c=>c.nextDue));
-    dueRows = upcoming.filter(c => c.nextDue === minNextDue);
-  }
+  candidates.sort((a,b)=>a.dueMonth-b.dueMonth);
+  const debtRows = candidates.filter(c=>c.dueMonth<=currentMonth);
+  const dueRows = candidates.filter(c=>c.dueMonth>currentMonth);
 
   const rows = [
     ...debtRows.map(c=>({...c, status:'debt', label:'חוב'})),
     ...dueRows.map(c=>({...c, status:'due', label:'נדרש לשלם'}))
   ];
 
-  if(!rows.length){ section.style.display = 'none'; return; }
+  if(!rows.length){ section.style.display = 'none'; list.innerHTML = ''; return; }
 
   list.innerHTML = rows.map(row=>{
     const initials = row.name.trim().slice(0,2);
     const apt = row.apartment ? `דירה ${row.apartment}` : '';
-    const monthTxt = `נדרש עבור ${MONTH_NAMES[row.nextDue]}`;
+    const monthTxt = `נדרש עבור ${MONTH_NAMES[row.nextDue%12]}${row.dueYear!==year ? ' '+row.dueYear : ''}`;
     return `
       <div class="home-resident-row">
         <div class="home-resident-avatar">${escapeHtml2(initials)}</div>
@@ -9779,7 +9765,7 @@ function refreshRecentResidents(){
         <div class="home-resident-actions">
           <button type="button" class="home-resident-action home-resident-receipt-btn" data-name="${escapeHtml2(row.name)}" aria-label="הפק קבלה" title="הפק קבלה"><span class="home-resident-receipt-plus" aria-hidden="true">+</span><span class="home-resident-receipt-label">הפק<br>קבלה</span></button>
           <button type="button" class="home-resident-action home-resident-menu-remind" data-name="${escapeHtml2(row.name)}" data-email="${escapeHtml2(row.email||'')}" data-lastpaid="${row.lastPaid}" aria-label="תזכורת לתשלום" title="תזכורת לתשלום"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4M12 2V1"/></svg></button>
-          <button type="button" class="home-resident-action home-resident-menu-delete" data-name="${escapeHtml2(row.name)}" data-nextdue="${row.nextDue}" aria-label="הסר מהרשימה" title="הסר מהרשימה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
+          <button type="button" class="home-resident-action home-resident-menu-delete" data-name="${escapeHtml2(row.name)}" data-nextdue="${row.dueKey}" aria-label="הסר מהרשימה" title="הסר מהרשימה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
         </div>
       </div>`;
   }).join('');
@@ -9864,7 +9850,7 @@ document.getElementById('homeResidentsList').addEventListener('click', async e=>
     const confirmed = await showAppConfirm(`האם למחוק את ${deleteBtn.dataset.name} מהרשימה?`, '🗑️');
     if(!confirmed) return;
     const dismissed = loadDismissedReminders();
-    dismissed[deleteBtn.dataset.name] = +deleteBtn.dataset.nextdue;
+    dismissed[deleteBtn.dataset.name] = deleteBtn.dataset.nextdue;
     saveDismissedReminders(dismissed);
     refreshRecentResidents();
     return;
