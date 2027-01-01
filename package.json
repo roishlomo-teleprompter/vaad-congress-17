@@ -17,5 +17,13 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.2.4"
+    }
+  },
+  "engines": {
+    "node": ">=22.0.0"
   }
 }
